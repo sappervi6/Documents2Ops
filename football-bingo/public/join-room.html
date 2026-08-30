@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Room - Football Bingo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .join-container {
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .join-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ff6b35;
+        }
+        .room-preview {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .room-preview h4 {
+            color: #ff6b35;
+            margin-bottom: 15px;
+        }
+        .preview-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .preview-detail:last-child {
+            border-bottom: none;
+        }
+        .form-control {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-control::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+        .form-control:focus {
+            background: rgba(255,255,255,0.2);
+            border-color: #ff6b35;
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 53, 0.25);
+            color: white;
+        }
+        .btn-join {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-join:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.5);
+            color: white;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 50px;
+            width: 100%;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        .btn-cancel:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.8);
+        }
+        .error-message {
+            color: #ff4444;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.6);
+        }
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo svg {
+            width: 60px;
+            height: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="join-container">
+        <div class="logo">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 10L65 25L50 40L35 25L50 10Z" fill="#003087"/>
+                <path d="M50 90L65 75L50 60L35 75L50 90Z" fill="#C60C30"/>
+                <rect x="47" y="40" width="6" height="20" fill="#A5ACAF"/>
+            </svg>
+        </div>
+        <h2>Join Room</h2>
+        <div class="error-message" id="errorMessage"></div>
+        
+        <div class="room-preview" id="roomPreview" style="display: none;">
+            <h4>Room Details</h4>
+            <div class="preview-detail">
+                <span>Room Name</span>
+                <span id="previewRoomName">-</span>
+            </div>
+            <div class="preview-detail">
+                <span>Entry Fee</span>
+                <span id="previewEntryFee">-</span>
+            </div>
+            <div class="preview-detail">
+                <span>Max Boards</span>
+                <span id="previewMaxBoards">-</span>
+            </div>
+            <div class="preview-detail">
+                <span>Participants</span>
+                <span id="previewParticipants">-</span>
+            </div>
+            <div class="preview-detail">
+                <span>NFL Game</span>
+                <span id="previewNflGame">-</span>
+            </div>
+        </div>
+        
+        <form id="joinRoomForm">
+            <input type="text" class="form-control" id="roomCode" placeholder="Enter room code" required>
+            <button type="submit" class="btn btn-join">
+                <i class="fas fa-sign-in-alt"></i> Join Room
+            </button>
+            <button type="button" class="btn btn-cancel" onclick="window.location.href='/dashboard'">
+                Cancel
+            </button>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        document.getElementById('roomCode').addEventListener('input', async (e) => {
+            const roomCode = e.target.value.trim();
+            if (roomCode.length < 3) {
+                document.getElementById('roomPreview').style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await axios.get(`/api/room/${roomCode}`);
+                if (response.data.success) {
+                    const room = response.data.room;
+                    document.getElementById('roomPreview').style.display = 'block';
+                    document.getElementById('previewRoomName').textContent = room.room_name;
+                    document.getElementById('previewEntryFee').textContent = `$${room.entry_fee}`;
+                    document.getElementById('previewMaxBoards').textContent = room.max_boards;
+                    document.getElementById('previewParticipants').textContent = room.participants.length;
+                    
+                    if (room.nflGame) {
+                        document.getElementById('previewNflGame').textContent = 
+                            `${room.nflGame.away_team} @ ${room.nflGame.home_team}`;
+                    } else {
+                        document.getElementById('previewNflGame').textContent = 'Any NFL Game';
+                    }
+                } else {
+                    document.getElementById('roomPreview').style.display = 'none';
+                }
+            } catch (error) {
+                document.getElementById('roomPreview').style.display = 'none';
+            }
+        });
+
+        document.getElementById('joinRoomForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const roomCode = document.getElementById('roomCode').value.trim();
+            if (!roomCode) return;
+            
+            try {
+                const response = await axios.post('/api/join-room', { roomCode });
+                if (response.data.success) {
+                    window.location.href = `/room/${roomCode}`;
+                }
+            } catch (error) {
+                const errorMessage = document.getElementById('errorMessage');
+                errorMessage.textContent = error.response?.data?.message || 'Failed to join room';
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room - Football Bingo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .room-header {
+            padding: 30px 0;
+            background: rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+        .room-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .room-info h2 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .room-code-display {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .room-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .status-waiting {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        .status-active {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+        .status-completed {
+            background: rgba(108, 117, 125, 0.2);
+            color: #6c757d;
+        }
+        .room-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        .bingo-board {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .board-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff6b35;
+        }
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+        .board-square {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .board-square:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .board-square.marked {
+            background: rgba(40, 167, 69, 0.3);
+            border-color: #28a745;
+        }
+        .board-square.marked::after {
+            content: '\\2713';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #28a745;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .board-square.winning {
+            background: rgba(255, 193, 7, 0.4);
+            border-color: #ffc107;
+        }
+        .free-space {
+            background: rgba(255, 107, 53, 0.2) !important;
+            border-color: #ff6b35 !important;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .participant-list {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .participant-list h4 {
+            color: #ff6b35;
+            margin-bottom: 20px;
+        }
+        .participant-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+        .participant-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .participant-info {
+            flex: 1;
+            margin-left: 10px;
+        }
+        .participant-name {
+            font-weight: bold;
+        }
+        .participant-wins {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+        .winner-badge {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .event-log {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .event-log h4 {
+            color: #ff6b35;
+            margin-bottom: 20px;
+        }
+        .event-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .event-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+        }
+        .event-item:last-child {
+            border-bottom: none;
+        }
+        .event-time {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.8rem;
+        }
+        .event-category {
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .category-offense { background: rgba(0, 128, 0, 0.2); color: #28a745; }
+        .category-defense { background: rgba(0, 0, 128, 0.2); color: #003087; }
+        .category-specialTeams { background: rgba(128, 0, 128, 0.2); color: #6f42c1; }
+        .category-penalties { background: rgba(128, 0, 0, 0.2); color: #dc3545; }
+        .category-scoring { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+        .qrcode-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .qrcode-container h4 {
+            color: #ff6b35;
+            margin-bottom: 15px;
+        }
+        .qrcode-image {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 15px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .qrcode-url {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+            word-break: break-all;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            color: white;
+        }
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        .btn-record {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            border: none;
+            color: white;
+        }
+        .btn-record:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+        }
+        .btn-end {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            color: white;
+        }
+        .btn-end:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+        .btn-share {
+            background: linear-gradient(135deg, #6f42c1 0%, #59359a 100%);
+            border: none;
+            color: white;
+        }
+        .btn-share:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(111, 66, 193, 0.4);
+        }
+        .modal-content {
+            background: #212529;
+            color: white;
+        }
+        .modal-header {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .modal-footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255,255,255,0.2);
+            border-color: #ff6b35;
+            color: white;
+        }
+        .category-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 576px) {
+            .category-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+        .category-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .category-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .category-btn.selected {
+            background: #ff6b35;
+            border-color: #ff6b35;
+        }
+        .events-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .event-btn {
+            display: block;
+            width: 100%;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        .event-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.6);
+        }
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark bg-opacity-50">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <strong>Football Bingo</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="leaveRoomBtn">Leave Room</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="room-header">
+            <div class="room-title">
+                <div class="room-info">
+                    <h2>
+                        <i class="fas fa-football-ball"></i>
+                        <span id="roomName">Loading...</span>
+                    </h2>
+                    <div class="room-code-display" id="roomCode">-</div>
+                    <span class="room-status status-waiting" id="roomStatus">Loading...</span>
+                </div>
+            </div>
+            <div class="room-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="participantCount">0</div>
+                    <div class="stat-label">Players</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="currentBoard">1</div>
+                    <div class="stat-label">Current Board</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="maxBoards">3</div>
+                    <div class="stat-label">Max Boards</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="entryFee">$10</div>
+                    <div class="stat-label">Entry Fee</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="potAmount">$0</div>
+                    <div class="stat-label">Pot</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Bingo Board -->
+            <div class="bingo-board">
+                <div class="board-title">
+                    <h3>Your Bingo Board</h3>
+                    <p>Board #<span id="userBoardNumber">1</span></p>
+                </div>
+                <div class="board-grid" id="bingoGrid">
+                    <!-- Board squares will be populated by JavaScript -->
+                </div>
+                <div class="action-buttons mt-4">
+                    <button class="btn btn-action btn-record" data-bs-toggle="modal" data-bs-target="#recordEventModal">
+                        <i class="fas fa-plus"></i> Record Event
+                    </button>
+                    <button class="btn btn-action btn-share" onclick="showShareModal()">
+                        <i class="fas fa-share-alt"></i> Share Room
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Participants -->
+                <div class="participant-list">
+                    <h4><i class="fas fa-users"></i> Participants</h4>
+                    <div id="participantsList">
+                        <div class="loading">
+                            <i class="fas fa-spinner"></i>
+                            <p>Loading participants...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Log -->
+                <div class="event-log">
+                    <h4><i class="fas fa-list"></i> Event Log</h4>
+                    <div class="event-list" id="eventLog">
+                        <div class="loading">
+                            <i class="fas fa-spinner"></i>
+                            <p>No events recorded yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR Code -->
+                <div class="qrcode-container" id="qrcodeContainer" style="display: none;">
+                    <h4><i class="fas fa-qrcode"></i> Room QR Code</h4>
+                    <img class="qrcode-image" id="qrcodeImage" src="" alt="QR Code">
+                    <div class="qrcode-url" id="qrcodeUrl"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record Event Modal -->
+    <div class="modal fade" id="recordEventModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Record Game Event</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Category</label>
+                        <div class="category-selector" id="categorySelector">
+                            <div class="category-btn" data-category="offense" onclick="selectCategory('offense')">
+                                <i class="fas fa-football-ball"></i>
+                                <div>Offense</div>
+                            </div>
+                            <div class="category-btn" data-category="defense" onclick="selectCategory('defense')">
+                                <i class="fas fa-shield-alt"></i>
+                                <div>Defense</div>
+                            </div>
+                            <div class="category-btn" data-category="specialTeams" onclick="selectCategory('specialTeams')">
+                                <i class="fas fa-bolt"></i>
+                                <div>Special Teams</div>
+                            </div>
+                            <div class="category-btn" data-category="penalties" onclick="selectCategory('penalties')">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div>Penalties</div>
+                            </div>
+                            <div class="category-btn" data-category="scoring" onclick="selectCategory('scoring')">
+                                <i class="fas fa-trophy"></i>
+                                <div>Scoring</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Event</label>
+                        <div class="events-list" id="eventsList">
+                            <p class="text-center" style="color: rgba(255,255,255,0.5);">Select a category first</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="recordEventBtn">Record Event</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Room Modal -->
+    <div class="modal fade" id="shareRoomModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Share Room</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="qrcode-image mb-3" id="shareQrcode"></div>
+                    <div class="mb-3">
+                        <strong>Room Code:</strong> <span id="shareRoomCode" style="font-size: 1.2rem; letter-spacing: 2px;"></span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Share Link:</strong>
+                        <div class="input-group mt-2">
+                            <input type="text" class="form-control bg-secondary text-white" id="shareLink" readonly>
+                            <button class="btn btn-outline-light" type="button" onclick="copyToClipboard()">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="//cdn.jsdelivr.net/npm/socket.io@4.6.1/dist/socket.io.js"></script>
+    <script>
+        let roomData = null;
+        let userBoard = null;
+        let userData = null;
+        let socket = null;
+        let roomCode = '';
+        let selectedCategory = null;
+        let selectedEvent = null;
+
+        // Football events by category
+        const footballEvents = {
+            offense: [
+                "20 yard run", "30 yard pass completion", "Touchdown pass", "Touchdown run", "First down conversion",
+                "4th down conversion", "Play action pass", "Screen pass", "Draw play", "End around"
+            ],
+            defense: [
+                "QB Sack", "Interception", "Forced fumble", "Fumble recovery", "Tackle for loss",
+                "Pass deflection", "QB hurry", "Safety", "Goal line stand", "3 and out"
+            ],
+            specialTeams: [
+                "50+ yard field goal made", "Field goal blocked", "Punt return touchdown", "Kick return touchdown",
+                "Onside kick recovery", "Fake punt", "Fake field goal", "Touchback", "Punt downed inside 5",
+                "Kickoff out of bounds"
+            ],
+            penalties: [
+                "Offensive pass interference", "Defensive pass interference", "Holding", "False start",
+                "Delay of game", "Unnecessary roughness", "Roughing the passer", "Intentional grounding",
+                "Clipping", "Illegal formation"
+            ],
+            scoring: [
+                "Touchdown", "Field goal", "Extra point", "2 point conversion", "Safety",
+                "Defensive touchdown", "Special teams touchdown", "Pick six", "Fumble return touchdown",
+                "Blocked punt touchdown"
+            ]
+        };
+
+        async function loadRoomData() {
+            const pathParts = window.location.pathname.split('/');
+            roomCode = pathParts[pathParts.length - 1];
+            
+            try {
+                const response = await axios.get(`/api/room/${roomCode}`);
+                if (response.data.success) {
+                    roomData = response.data.room;
+                    updateRoomInfo();
+                    loadUserData();
+                    loadEvents();
+                    initializeSocket();
+                } else {
+                    alert('Room not found');
+                    window.location.href = '/dashboard';
+                }
+            } catch (error) {
+                alert('Failed to load room data');
+                window.location.href = '/dashboard';
+            }
+        }
+
+        async function loadUserData() {
+            try {
+                const response = await axios.get('/api/user');
+                if (response.data.success) {
+                    userData = response.data.user;
+                    loadUserBoard();
+                }
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+
+        async function loadUserBoard() {
+            if (!roomData || !userData) return;
+
+            // Find the user's board
+            const userParticipant = roomData.participants.find(p => p.id === userData.id);
+            if (userParticipant && userParticipant.board_id) {
+                const boardResponse = await axios.get(`/api/board/${userParticipant.board_id}`);
+                if (boardResponse.data.success) {
+                    userBoard = boardResponse.data.board;
+                    renderBingoBoard();
+                }
+            }
+        }
+
+        function updateRoomInfo() {
+            document.getElementById('roomName').textContent = roomData.room_name;
+            document.getElementById('roomCode').textContent = roomData.room_code;
+            document.getElementById('participantCount').textContent = roomData.participants.length;
+            document.getElementById('currentBoard').textContent = roomData.current_board;
+            document.getElementById('maxBoards').textContent = roomData.max_boards;
+            document.getElementById('entryFee').textContent = `$${roomData.entry_fee}`;
+            document.getElementById('potAmount').textContent = `$${roomData.entry_fee * roomData.participants.length}`;
+            
+            // Update room status
+            const statusElement = document.getElementById('roomStatus');
+            statusElement.className = `room-status status-${roomData.status}`;
+            statusElement.textContent = roomData.status.charAt(0).toUpperCase() + roomData.status.slice(1);
+
+            // Update participants list
+            updateParticipantsList();
+        }
+
+        function updateParticipantsList() {
+            const participantsList = document.getElementById('participantsList');
+            if (!roomData || roomData.participants.length === 0) {
+                participantsList.innerHTML = '<p class="text-center" style="color: rgba(255,255,255,0.6);">No participants yet</p>';
+                return;
+            }
+
+            participantsList.innerHTML = roomData.participants.map(p => `
+                <div class="participant-item">
+                    <div class="participant-avatar">${p.username.charAt(0).toUpperCase()}</div>
+                    <div class="participant-info">
+                        <div class="participant-name">${p.username}</div>
+                        <div class="participant-wins">Wins: ${p.wins || 0}</div>
+                    </div>
+                    ${p.board_wins > 0 ? '<span class="winner-badge">Winner!</span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderBingoBoard() {
+            if (!userBoard) return;
+
+            const grid = document.getElementById('bingoGrid');
+            const squares = JSON.parse(userBoard.squares);
+            
+            // Create 5x5 grid
+            grid.innerHTML = '';
+            for (let i = 0; i < 25; i++) {
+                const square = document.createElement('div');
+                square.className = 'board-square';
+                
+                // Center square is free space
+                if (i === 12) {
+                    square.classList.add('free-space');
+                    square.textContent = 'FREE SPACE';
+                } else {
+                    square.textContent = squares[i] || '';
+                }
+                
+                // Check if this square has been marked
+                // This would need to be tracked in the database
+                // For now, we'll just show the events
+                
+                grid.appendChild(square);
+            }
+
+            // Update board number
+            document.getElementById('userBoardNumber').textContent = userBoard.board_number;
+        }
+
+        async function loadEvents() {
+            try {
+                const response = await axios.get(`/api/room-events/${roomCode}`);
+                if (response.data.success) {
+                    updateEventLog(response.data.events);
+                }
+            } catch (error) {
+                console.error('Failed to load events:', error);
+            }
+        }
+
+        function updateEventLog(events) {
+            const eventLog = document.getElementById('eventLog');
+            if (!events || events.length === 0) {
+                eventLog.innerHTML = '<p class="text-center" style="color: rgba(255,255,255,0.6);">No events recorded yet</p>';
+                return;
+            }
+
+            eventLog.innerHTML = events.map(event => `
+                <div class="event-item">
+                    <div>
+                        <span class="event-category category-${event.category}">${event.category}</span>
+                        <span style="margin-left: 10px;">${event.event_name}</span>
+                    </div>
+                    <div class="event-time">${new Date(event.occurred_at).toLocaleTimeString()}</div>
+                </div>
+            `).join('');
+        }
+
+        function initializeSocket() {
+            socket = io();
+            socket.emit('join-room', roomCode);
+
+            socket.on('event-recorded', (data) => {
+                loadEvents();
+                loadRoomData();
+                loadUserData();
+            });
+
+            socket.on('participant-joined', (data) => {
+                loadRoomData();
+            });
+        }
+
+        function selectCategory(category) {
+            selectedCategory = category;
+            selectedEvent = null;
+
+            // Update selected state
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.dataset.category === category) {
+                    btn.classList.add('selected');
+                }
+            });
+
+            // Update events list
+            const eventsList = document.getElementById('eventsList');
+            const categoryEvents = footballEvents[category] || [];
+            
+            if (categoryEvents.length === 0) {
+                eventsList.innerHTML = '<p class="text-center" style="color: rgba(255,255,255,0.5);">No events in this category</p>';
+            } else {
+                eventsList.innerHTML = categoryEvents.map(event => `
+                    <button class="event-btn" onclick="selectEvent('${event}')">${event}</button>
+                `).join('');
+            }
+        }
+
+        function selectEvent(event) {
+            selectedEvent = event;
+            
+            // Update selected state
+            document.querySelectorAll('.event-btn').forEach(btn => {
+                btn.style.background = btn.textContent === event ? 'rgba(0, 123, 255, 0.3)' : 'rgba(255,255,255,0.05)';
+                btn.style.borderColor = btn.textContent === event ? '#007bff' : 'rgba(255,255,255,0.2)';
+            });
+        }
+
+        document.getElementById('recordEventBtn').addEventListener('click', async () => {
+            if (!selectedCategory || !selectedEvent) {
+                alert('Please select a category and event');
+                return;
+            }
+
+            try {
+                const response = await axios.post('/api/record-event', {
+                    roomCode,
+                    eventName: selectedEvent,
+                    category: selectedCategory
+                });
+
+                if (response.data.success) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('recordEventModal'));
+                    modal.hide();
+
+                    // Reset selection
+                    selectedCategory = null;
+                    selectedEvent = null;
+                    document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('selected'));
+                    document.getElementById('eventsList').innerHTML = '<p class="text-center" style="color: rgba(255,255,255,0.5);">Select a category first</p>';
+
+                    // Refresh data
+                    loadEvents();
+                    loadRoomData();
+                    loadUserData();
+
+                    // Notify other users
+                    socket.emit('record-event', {
+                        roomCode,
+                        eventName: selectedEvent,
+                        category: selectedCategory
+                    });
+
+                    if (response.data.winnerFound) {
+                        alert('Winner found! The pot has been distributed.');
+                    }
+                }
+            } catch (error) {
+                alert(error.response?.data?.message || 'Failed to record event');
+            }
+        });
+
+        function showShareModal() {
+            const modal = new bootstrap.Modal(document.getElementById('shareRoomModal'));
+            
+            // Generate QR code
+            const url = `${window.location.protocol}//${window.location.host}/join/${roomCode}`;
+            document.getElementById('shareRoomCode').textContent = roomCode;
+            document.getElementById('shareLink').value = url;
+            
+            // Load QR code
+            axios.get(`/api/qrcode/${roomCode}`).then(response => {
+                if (response.data.success) {
+                    document.getElementById('shareQrcode').src = response.data.qrCode;
+                }
+            });
+
+            modal.show();
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById('shareLink');
+            copyText.select();
+            document.execCommand('copy');
+            
+            // Show feedback
+            const originalText = copyText.nextElementSibling.innerHTML;
+            copyText.nextElementSibling.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => {
+                copyText.nextElementSibling.innerHTML = originalText;
+            }, 2000);
+        }
+
+        document.getElementById('leaveRoomBtn').addEventListener('click', async () => {
+            if (confirm('Are you sure you want to leave this room?')) {
+                try {
+                    // This would need to be implemented on the server
+                    window.location.href = '/dashboard';
+                } catch (error) {
+                    console.error('Failed to leave room:', error);
+                }
+            }
+        });
+
+        // Load room data on page load
+        loadRoomData();
+
+        // Refresh data periodically
+        setInterval(() => {
+            if (roomCode) {
+                loadRoomData();
+                loadEvents();
+            }
+        }, 10000);
+    </script>
+</body>
+</html>

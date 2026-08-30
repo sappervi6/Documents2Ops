@@ -1,0 +1,22 @@
+{
+  "name": "football-bingo",
+  "version": "1.0.0",
+  "description": "NFL Football Bingo Game with custom events",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "better-sqlite3": "^9.2.2",
+    "qrcode": "^1.5.3",
+    "socket.io": "^4.6.1",
+    "uuid": "^9.0.0",
+    "axios": "^1.4.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

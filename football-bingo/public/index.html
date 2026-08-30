@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Bingo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .hero-section {
+            padding: 100px 0;
+            text-align: center;
+        }
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .hero-section p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+        .btn-custom {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+        .features {
+            padding: 60px 0;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .feature-card h3 {
+            color: #ff6b35;
+            margin-bottom: 15px;
+        }
+        .nfl-logo {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+        }
+        footer {
+            padding: 40px 0;
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark bg-opacity-50">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <strong>Football Bingo</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/register">Register</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <svg class="nfl-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 0L65 15L50 30L35 15L50 0Z" fill="#003087"/>
+                <path d="M50 70L65 85L50 100L35 85L50 70Z" fill="#C60C30"/>
+                <rect x="45" y="30" width="10" height="40" fill="#A5ACAF"/>
+                <path d="M20 20L30 25L20 30L10 25L20 20Z" fill="#003087"/>
+                <path d="M80 20L90 25L80 30L70 25L80 20Z" fill="#C60C30"/>
+                <path d="M20 70L30 75L20 80L10 75L20 70Z" fill="#C60C30"/>
+                <path d="M80 70L90 75L80 80L70 75L80 70Z" fill="#003087"/>
+            </svg>
+            <h1>Football Bingo</h1>
+            <p>Play bingo with real NFL game events! Create rooms, invite friends, and win big!</p>
+            <a href="/login" class="btn btn-custom">Get Started</a>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="container">
+            <h2 class="text-center mb-5">How It Works</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <h3>Create a Room</h3>
+                        <p>Host a game and choose which NFL matchup to follow. Set the entry fee and maximum boards.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <h3>Invite Friends</h3>
+                        <p>Share your unique room code or QR code for others to join your game.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <h3>Play & Win</h3>
+                        <p>Mark events as they happen. First to get bingo wins the pot!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="padding: 60px 0;">
+        <h2 class="text-center mb-5">Game Features</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="feature-card">
+                    <h3>Event Categories</h3>
+                    <ul>
+                        <li>Offense: 20 yard run, Touchdown pass, etc.</li>
+                        <li>Defense: QB Sack, Interception, etc.</li>
+                        <li>Special Teams: 50+ yard FG, Punt return TD, etc.</li>
+                        <li>Penalties: Pass interference, Holding, etc.</li>
+                        <li>Scoring: Touchdown, Field goal, Safety, etc.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="feature-card">
+                    <h3>Game Rules</h3>
+                    <ul>
+                        <li>Each board costs $10 to play</li>
+                        <li>Maximum 3 boards per game</li>
+                        <li>If the last board has no winner, money is refunded</li>
+                        <li>Track wins by username</li>
+                        <li>Real-time updates for all players</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Football Bingo. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
